@@ -29,15 +29,43 @@ Read the folders in this list when the task matches.
   - gtm-system.md: the outbound system end to end (12 steps, tool and decisions per step, pillar check, open decisions).
   - case-studies.md: every customer story in the research (customer, size, industry, problem, result, quote, source).
 - context/docs/research/: raw research, every fact with a source and a date. Read to check where a claim came from.
+  - company.md: basics, products, pricing and revenue model, markets, funding, team and leadership.
+  - customers.md: customer counts, named customers, case studies, testimonials and review-site data.
+  - competitors.md: competitors selling to the same buyers, their claims about Ramp and Ramp's claims about them.
+  - market.md: regulation, economy, technology, market size and fraud trends around Ramp's buyers.
+  - signals.md: buying signals and trigger events a GTM team can detect from public data.
+  - voice.md: verbatim library of how Ramp describes itself, with phrase counts.
+- diagrams/: the GTM system flow chart. Read when redrawing the system.
+  - ramp-gtm-system.json: source spec for the Miro chart, drawn from context/docs/gtm-system.md.
+  - ramp-gtm-system.png and ramp-gtm-system.svg: image exports of the same chart.
 - knowledge-base/playbooks/: methods and templates. Read before building a matrix, a spec or a campaign.
+  - signal-matrix-framework.md: how to build segment and signal matrices (used by the signal-matrix skill).
+  - workflow-anatomy.md: how a workflow is structured from mother intent to campaign, including the Mother Intent Catalog.
+  - copy-frameworks.md: cold email structures and formulas.
+  - linkedin-dm-frameworks.md: connection requests and DM sequences, and how they differ from email.
+  - copy-iron-laws.md: the 14 rules every email and DM must pass.
+  - copy-bans.yaml: global banned words and phrases for copy. Company bans live in context/messaging/facts.md.
+  - templates/facts-template.md: the blank template facts.md was built from.
+  - clay/: Clay reference (expert.md, iron-laws.md, formulas.md, prompts.md, actions-data-credits.md). Read before any Clay build.
 - knowledge-base/learnings/: what worked and what did not. Read before repeating an experiment.
 - meetings/: notes and transcripts. Read when a task refers to a call.
 - output/campaigns/: everything Claude makes, one folder per workflow. Read when continuing a campaign.
   - campaign-strategy.md: 18 ranked campaign ideas with mother intent, tier, segment, signal, angle, volume and difficulty.
-  - new-finance-leader-software/: workflow-spec.md (STRUCTURE-APPROVED) and its Clay build guide and flow diagram.
+  - new-finance-leader-software/: the Tier 1 new finance leader workflow for US software companies.
+    - workflow-spec.md: the spec (COPY-APPROVED): trigger, inclusion, sources, signals, routing matrix, variables, cadence, and the approved emails and DMs.
+    - new-finance-leader-software-clay-build-guide.md: step-by-step Clay build guide for the spec, with costs.
+    - new-finance-leader-software-clay-flow.json, .html and .png: the Clay build as a flow diagram (source, rendered page, image).
 - tools/: scripts and helpers. Read before running any bulk data job.
+  - rex/: unofficial Clay client (Python) used by the Clay skills, with its table registry and templates.
+  - crawl4ai/: setup notes for the local crawler used by the crawl4ai skill.
+  - agent-browser/: setup notes for the browser automation used by the agent-browser skill.
 - weekly-priorities/: one file per ISO week, linked to that week's work log. Read at the start of every session.
+  - 2026-W46.md: Week 1 build brief (steps 1 to 14) and Build Log submission. Done.
+  - 2026-W47.md: this week.
 - work-log/: timestamped log of every change, same file name as the week's priorities. Append after every change.
+  - 2026-W46.md and 2026-W47.md.
+- .claude/settings.json: project settings (enables the Miro plugin). .mcp.json: the Notion MCP server URL only, no keys.
+- .gitignore: keeps .env, CSV and XLSX lead files and .venv out of the repo.
 - .env: API keys. Never committed, never read aloud, never pasted into a file.
 
 ## Skills
