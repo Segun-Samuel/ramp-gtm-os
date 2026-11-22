@@ -1,11 +1,12 @@
 # Workflow spec: New finance leader, software
 
-**Status:** COPY-APPROVED 2026-11-15 · E1, E2, E3, DM1, DM2 approved · persona review and human test applied 2026-11-15
+**Status:** COPY-APPROVED 2026-11-15 · E1, E2, E3, DM1, DM2 approved · persona review and human test applied 2026-11-15 · Clay readiness fixes (14) applied 2026-11-23, owner-approved
 
 Slug: `new-finance-leader-software`. Built with `/build-workflow-spec` from `context/icp/icp.md` (v2.1), `context/icp/personas.md`, `context/icp/signal-matrix.md` (signal U2, with U1 and U7 as boosters) and `context/docs/gtm-system.md`. Approved section by section on 2026-11-14.
 
 Notes:
-- No `context/messaging/facts.md` exists yet. Every customer name, quote and Ramp claim below is research-sourced and becomes usable in copy only once its approved wording is in facts.md. Until then copy renders it as `{{placeholder}}`.
+- `context/messaging/facts.md` exists (approved 2026-11-14). Every customer name, quote and Ramp claim in the copy comes from it; anything not in facts.md renders as `{{placeholder}}`.
+- Clay readiness (2026-11-23): the fixes found while writing `clay-build/new-finance-leader-software-clay-build-guide.md` are applied below. The guide shows how each one is built.
 - INFERRED = not set by the research or the playbooks; revise after the first weeks of data.
 - Segment history: first specced for construction, switched to software on 2026-11-14 at the owner's request (richer data, more mid-size software case studies). Construction can reuse the [ENGINE] sections with its own [ICP] section and angles.
 
@@ -17,6 +18,7 @@ Notes:
 
 - Catalog match: ⭐ New leadership (past 90/180 days), `knowledge-base/playbooks/workflow-anatomy.md`.
 - Window: 0 to 90 days from the start date. The window is a test: every contact carries a start bucket (0 to 30, 31 to 60, 61 to 90 days) and a send bucket (section 7), and the weekly loop compares reply rates by bucket.
+- Start dates in Clay are year and month only. The search filter is "started 3 months or less ago", and days since start are counted from the 15th of the start month, so the window and the buckets can be up to about 15 days off. The copy's tenure wording ("a few weeks into") is loose enough for that.
 - New to the company only. Internal promotions are out of v1 and are logged for a later test.
 
 ## 2. Inclusion / exclusion [ICP]
@@ -24,15 +26,20 @@ Notes:
 **Include: company** (from icp.md section 1)
 - HQ in the United States
 - 100 to 999 employees
-- Software, SaaS and AI companies
+- Software, SaaS and AI companies: LinkedIn industry label is one of Software Development; IT Services and IT Consulting; Technology, Information and Internet; Computer Software
 - Privately held, for-profit
-- ERP, if known, is not SAP, Oracle Fusion or Workday (unknown ERP stays in)
+- ERP, if known, is not SAP, Oracle Fusion or Workday Financials (unknown ERP stays in). Exact match rules in section 4, signal 6
+
+Where each company check is enforced in Clay:
+- Size: Clay's search size buckets don't split at 100, so the search uses 51-200, 201-500 and 501-1,000, and the 100 to 999 band is enforced by a formula on the employee count from Enrich Company.
+- HQ country, industry and privately held: checked by formulas on Enrich Company (HQ country, industry, company type), because the search filters on the person's location, not the company's.
+- Industry: only the four labels above count in v1. A software or AI company with another label is dropped; add a label only after a hand check, and log it here. Whether to add an AI check for AI companies with other labels is an open question for after the first run.
 
 **Include: trigger titles** (new to the company, start date 0 to 90 days ago)
 - Economic buyer: CFO, Chief Financial Officer, VP Finance, VP of Finance, SVP Finance, Head of Finance
 - Champion: Controller, Corporate Controller, VP Controller, Assistant Controller, VP of Accounting, Director of Accounting, Chief Accounting Officer
 
-**Recipient:** the new leader only. One contact per company.
+**Recipient:** the new leader only. One contact per company. If two or more leaders at one company pass the person checks, the one with the most recent start date wins; on a tie, the economic buyer; if still tied, the first row in the table. If the chosen leader then fails a later check, the company is held for this run (no second leader is contacted).
 
 **Exclude**
 - Titles containing: Interim, Fractional, Acting, Consultant, Advisor, Part-time, Outsourced
@@ -41,6 +48,8 @@ Notes:
 - Every company on Ramp's 34-competitor versus list (`context/docs/research/competitors.md` section 3), for example Brex, Mercury, Airwallex, Rho, Navan, Zip
 - Public sector, nonprofits, non-US HQ
 
+Until HubSpot exists (Week 3), the Clay Exclusions table holds Ramp, its competitors and the customers named in the research only. Partner-sourced accounts, open opportunities and recent losses are added from HubSpot once it exists. "Contacted in the last 90 days" is empty until a sequencer is chosen and sending starts.
+
 ## 3. Sources [ENGINE]
 
 | What | Source | Tool |
@@ -48,23 +57,25 @@ Notes:
 | Trigger: new leader and start date | LinkedIn-based person profiles: current title and start date | Clay people search filtered by title, start date, company industry, company size and US; `start_date` and `company_domain` as extra keys (Rex) |
 | New to the company | Previous position on the profile | Clay person data or LinkedIn Experiences action; previous employer domain differs from the current company |
 | Company firmographics | Company profile | Clay company enrichment; Claygent Run 1 / Run 2 fallback for location and employee count |
-| Still in the role | Person profile | `Still Employed?` AI action, enum `YES \| NO \| REVIEW` |
+| Still in the role | Person profile (Enrich Person work history) | `Still Employed?` Use AI column, JSON output: `response` (enum `YES \| NO \| REVIEW`) and `evidence` (one short quote from the work history). Only `YES` passes. `REVIEW` (unclear) is held, not contacted, and checked by hand in a Review view |
 | Booster U1: finance-ops roles open | Company job postings, last 30 days | Clay "Find Jobs at Company" |
-| Booster U7: incumbent tool named | Job description text from U1 | Keyword match |
-| ERP named | Job description text from U1 | Keyword match |
+| Booster U7: incumbent tool named | Job description text from U1 | Whole-word keyword match (formula); rules in section 4, signal 5 |
+| ERP named | Job description text from U1 | Whole-word keyword match (formula); rules and exclusions in section 4, signal 6 |
 | Suppression | HubSpot export and suppression list | Clay lookup (free) |
 | Work email | Email finder waterfall | Clay native waterfall (Prospeo, LeadMagic, Icypeas, Findymail; Wiza and FullEnrich only if needed), LeadMagic validation per step, second verifier on results, no catch-all |
 
 ## 4. Signals table [ENGINE]
 
-| # | Signal | Role | How it's read | Output |
-|---|---|---|---|---|
-| 1 | New finance leader, new to the company, started 0 to 90 days ago | trigger | Boolean: TRUE when the current title matches a trigger title (section 2) AND matches no excluded word AND the start date is within 90 days AND the previous employer domain differs from the current company domain | `New Leader` (TRUE / FALSE) |
-| 2 | Leader persona | router | Regex on current title. CFO, Chief Financial Officer, VP Finance, VP of Finance, SVP Finance, Head of Finance → ECONOMIC_BUYER. Controller, Corporate Controller, VP Controller, Assistant Controller, VP of Accounting, Director of Accounting, Chief Accounting Officer → CHAMPION | `Leader Persona` (ECONOMIC_BUYER / CHAMPION) |
-| 3 | Days since start | context-clause and test tag | Count: today minus start date | `Start Bucket` (clusters below). Never routes |
-| 4 | Finance-ops roles open (U1 booster) | router | Count of job posts in the last 30 days with titles matching Controller, Assistant Controller, Accounting Manager, Accounts Payable, AP Specialist, Staff Accountant, Revenue Accountant (INFERRED keyword), Procurement Manager. Posts in the leader's own title family are not counted (likely the stale post for the role just filled) | `Hiring Cluster` (clusters below) and `First Role Title` |
-| 5 | Incumbent tool named in those posts (U7 booster) | context-clause | Keyword match on signal 4 job descriptions: Expensify, SAP Concur, Bill.com, Divvy, Brex, Navan, Coupa, Amex. First match wins | `Incumbent Tool` (name or blank). Never routes |
-| 6 | ERP named in those posts | context-clause | Keyword match on the same descriptions: NetSuite, Sage Intacct, QuickBooks, Xero, Rillet, Campfire. A match on SAP, Oracle or Workday excludes the company (section 2) | `ERP` (name or blank). Never routes |
+| # | Signal | Role | How it's read | Clay source | Output |
+|---|---|---|---|---|---|
+| 1 | New finance leader, new to the company, started 0 to 90 days ago | trigger | Boolean: TRUE when the current title matches a trigger title (section 2) AND matches no excluded word AND the start date is within 90 days AND the previous employer domain differs from the current company domain | Find People search (title, start date, company domain), formulas for the title and date checks, Enrich Person for the previous employer | `New Leader` (TRUE / FALSE) |
+| 2 | Leader persona | router | Regex on current title. CFO, Chief Financial Officer, VP Finance, VP of Finance, SVP Finance, Head of Finance → ECONOMIC_BUYER. Controller, Corporate Controller, VP Controller, Assistant Controller, VP of Accounting, Director of Accounting, Chief Accounting Officer → CHAMPION | Formula on the job title from Find People | `Leader Persona` (ECONOMIC_BUYER / CHAMPION) |
+| 3 | Days since start | context-clause and test tag | Count: today minus start date (counted from the 15th of the start month, section 1) | Formula on the start date from Find People | `Start Bucket` (clusters below). Never routes |
+| 4 | Finance-ops roles open (U1 booster) | router | Count of job posts in the last 30 days with titles matching Controller, Assistant Controller, Accounting Manager, Accounts Payable, AP Specialist, Staff Accountant, Revenue Accountant (INFERRED keyword), Procurement Manager. Posts in the leader's own title family are not counted (likely the stale post for the role just filled) | Find Jobs search scoped to a view of ICP-pass companies (fallback: Find Jobs at Company enrichment), lookup on domain, count formula | `Hiring Cluster` (clusters below) and `First Role Title` |
+| 5 | Incumbent tool named in those posts (U7 booster) | context-clause | Whole-word keyword match on the job descriptions: Expensify, Concur (output as "SAP Concur"), Bill.com, Divvy, Brex, Navan, Coupa, Amex. First match wins | Formula on the job text from signal 4 | `Incumbent Tool` (name or blank). Never routes |
+| 6 | ERP named in those posts | context-clause | Whole-word keyword match on the same descriptions: NetSuite, Sage Intacct, QuickBooks, Xero, Rillet, Campfire. Excludes the company (section 2): "SAP" not followed by "Concur"; "Oracle" not followed by "NetSuite"; "Workday Financials", "Workday Financial Management" or "Workday ERP". Bare "Workday" does not exclude: it is usually Workday HCM (HR) or the ordinary word. Excluded rows are read by hand before they are dropped | Formula on the job text from signal 4 | `ERP` (name or blank). Never routes |
+
+Signals 5 and 6 read the text of every finance job post found for the company, including the leader's own stale post (signal 4 leaves that post out of the count only). This is intended: that post often names the tool and ERP most clearly.
 
 **Count clusters**
 
@@ -115,8 +126,8 @@ C1 and C4 rely only on the leader's arrival and the software setting. In the hir
 | `{{role_title}}` | First Role Title (signal 4) | C2, C3, C5, C6 |
 | `{{incumbent_tool}}` | Incumbent Tool (signal 5) | C2, C3, C5, C6, only when not blank |
 | `{{erp}}` | ERP (signal 6) | C2, C3, C5, C6, only when not blank |
-| `{{social_proof}}` | Cell proof line from `context/messaging/facts.md` (Foursquare for C1 and C6, Brandt for C2 and C5, TaskHuman for C3, Perplexity for C4) | All; placeholder until facts.md exists |
-| `{{sender_name}}` | `context/messaging/facts.md`, sender block ("Segun (GTM portfolio build)") | All; placeholder until facts.md exists |
+| `{{social_proof}}` | Cell proof line from `context/messaging/facts.md` (Foursquare for C1 and C6, Brandt for C2 and C5, TaskHuman for C3, Perplexity for C4) | All |
+| `{{sender_name}}` | `context/messaging/facts.md`, sender block ("Segun (GTM portfolio build)") | All |
 
 Tracking fields, never in copy: `Cell ID`, `Days Since Start`, `Start Bucket`, `Send Bucket`.
 
@@ -125,7 +136,7 @@ Tracking fields, never in copy: `Cell ID`, `Days Since Start`, `Start Bucket`, `
 **Periodicity:** always-on, run monthly (catalog velocity for leadership changes). Each leader enters once; a leader who later changes company may re-enter.
 
 **Timing test:**
-- First run: the backlog covers all three start buckets.
+- First run: the backlog covers all three start buckets. In Clay, a `Backlog Run` checkbox is ticked on every row of the first import only; those rows are sent at once, whatever their send bucket.
 - From the second run: each new leader gets a `Send Bucket` from a hash of their LinkedIn URL modulo 3 (0 → send in days 0 to 30 after start; 1 → days 31 to 60; 2 → days 61 to 90). Leaders already past their bucket when they enter are sent at once and tagged late.
 - The weekly loop compares reply and positive-reply rates by bucket.
 
@@ -133,6 +144,7 @@ Tracking fields, never in copy: `Cell ID`, `Days Since Start`, `Start Bucket`, `
 - Email: the sequencer (Instantly proposed, not yet chosen).
 - LinkedIn: HubSpot task for a rep until a LinkedIn tool is chosen.
 - No verified email: LinkedIn only.
+- Until the sequencer and the LinkedIn tool are chosen, the send step is built in Clay but paused, and its push column is never run. Update this section when they are chosen.
 
 **Sequence shape** (from `gtm-system.md`; timing INFERRED):
 
@@ -165,7 +177,7 @@ Tracking fields, never in copy: `Cell ID`, `Days Since Start`, `Start Bucket`, `
 
 ## Next
 
-`/campaign-copy` writes the copy from this spec. It will stop at its facts gate until `context/messaging/facts.md` exists with the approved proof lines and sender details.
+Copy is written and approved (below). Next is the Clay build: `clay-build/new-finance-leader-software-clay-build-guide.md`.
 
 ---
 
