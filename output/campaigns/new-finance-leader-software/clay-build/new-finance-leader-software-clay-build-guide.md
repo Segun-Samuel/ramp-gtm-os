@@ -461,7 +461,7 @@ The formula will look roughly like this. **The field names depend on what your E
 
 1. **+ Add column** → **Use AI**.
 2. Prompt:
-   > *"Here is a person's work history: {{Enrich Person}}. Are they currently employed at the company with domain {{Cocmpany Domain}} as {{Job Title}} or a similar finance leadership title? Answer YES, NO or REVIEW (REVIEW if the evidence is unclear). Give one short piece of evidence from the work history."*
+   > *"Here is a person's work history: {{Enrich Person}}. Are they currently employed at the company with domain {{Company Domain}} as {{Job Title}} or a similar finance leadership title? Answer YES, NO or REVIEW (REVIEW if the evidence is unclear). Give one short piece of evidence from the work history."*
 3. Output format: **JSON**, with exactly these fields:
    - `response`: text, must be one of `YES`, `NO`, `REVIEW`
    - `evidence`: text
@@ -678,7 +678,7 @@ String({{Job Title}} || "").split(/\s+(?:[^\w\s&'.,]+|at)\s+|\s*\(/)[0].replace(
 
 **One rendering rule beyond the spec's text:** the spec writes "a {{role_title}}". The formula writes "an" when the role title starts with a vowel (an Accounting Manager, an AP Specialist), so the line doesn't read "a Accounting Manager".
 
-**No `\u` codes in formulas:** Clay's parser rejects escape codes such as `–` (rex LEARNINGS #56), even though the JavaScript is valid. The column then shows an error and keeps old or empty values. These formulas use literal characters only. Fixed 2026-11-26: the first version of columns 1 to 3 used escape codes.
+**No `\u` codes in formulas:** Clay's parser rejects escape codes such as backslash-u followed by four hex digits (rex LEARNINGS #56), even though the JavaScript is valid. The column then shows an error and keeps old or empty values. These formulas use literal characters only. Fixed 2026-11-26: the first version of columns 1 to 3 used escape codes.
 
 **Tested before writing this guide:** the formulas were run outside Clay against the spec file itself. All 3 L1 versions, all 6 L2 versions and all 6 L4 versions match the spec word for word (apart from the "an" rule), and 30 more cases check the blanks and the name and title cleaning. All seven also pass rex's `lint_clay_formula()`.
 
