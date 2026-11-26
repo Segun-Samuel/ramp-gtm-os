@@ -44,6 +44,7 @@ You will build **4 tables** inside **1 workbook**:
 Each row of the picture is a table. The numbers are the order you build in. Step 0 is the list you upload first.
 
 Why this shape:
+
 - **People first**, because the trigger is something that happened to a person (they started a new job).
 - **Company checks happen once per company** in their own table. If two finance leaders at one company show up, you pay to enrich that company once.
 - **Everything paid runs last**, and only on rows that passed every free check before it.
@@ -81,10 +82,10 @@ What a finished row in **Finance Leaders** looks like, reading left to right (ma
 
 Tick these off **before** you build.
 
-- [ ] **Clay account** with access to the workspace you'll build in. Note which plan it's on (Settings → Plans & billing). You need enough Actions for roughly: companies + people + email lookups. See [What it costs](#what-it-costs).
-- [ ] **Email finder connections** (Settings → Connections), if you'll use your own provider keys (for example Prospeo). Without your own keys, Clay uses its own and charges Data Credits.
-- [ ] **The spec is open** next to you: `output/campaigns/new-finance-leader-software/workflow-spec.md`. Sections 2 (who's in and out), 4 (signals), 5 (cells) and 6 (variables) are what you're building.
-- [ ] **The Exclusions CSV** is ready (Part 1 shows exactly what goes in it).
+- [x] **Clay account** with access to the workspace you'll build in. Note which plan it's on (Settings → Plans & billing). You need enough Actions for roughly: companies + people + email lookups. See [What it costs](#what-it-costs).
+- [x] **Email finder connections** (Settings → Connections), if you'll use your own provider keys (for example Prospeo). Without your own keys, Clay uses its own and charges Data Credits.
+- [x] **The spec is open** next to you: `output/campaigns/new-finance-leader-software/workflow-spec.md`. Sections 2 (who's in and out), 4 (signals), 5 (cells) and 6 (variables) are what you're building.
+- [x] **The Exclusions CSV** is ready (Part 1 shows exactly what goes in it).
 - [ ] **Test size: 25 people.** Your Week 2 deliverable needs at least 20 enriched records. Companies get enriched after the free gates (Part 4) and people after the company check (Part 7), so fewer than 25 will reach the paid steps. If fewer than 20 rows end up enriched, import another 25 from the same search and run the same columns on the new rows.
 
 ---
@@ -107,6 +108,14 @@ Tick these off **before** you build.
 **Why:** the spec (section 2, Exclude) lists who we must never contact: Ramp itself, Ramp's competitors (its 34-competitor versus list), Ramp customers and partner-sourced accounts. We put them in one table so every other table can check against it.
 
 ### 1.1 Make the CSV
+
+> **Done 2026-11-23:** `clay-build/exclusions.csv` holds 110 rows (1 Self, 35 Competitor, 74 Customer). It stays on this computer only: `*.csv` is gitignored. How it was made:
+>
+> - Every domain was checked by loading the company's homepage and reading its title. Where a site blocked the check, Ramp's own page, the research files or an archived copy were used instead. Quora is the one exception: its domain is the brand name, but its site blocked every check.
+> - Old domains that now redirect have their own row (Notion, Melio, Zip, Fi, Cognition, and Divvy, now part of BILL).
+> - Center's domain is `getcenter.com`. `center.com` is an unrelated home-services company.
+> - On top of the 51 customers listed below, it adds 20 fintech, proptech and marketplace customers from `customers.md`, because LinkedIn may label them as software even though Ramp doesn't (for example Snapdocs, Tomo, Piñata, WizeHire).
+> - Abode and Valence have a blank domain: neither could be tied to one website.
 
 Create a spreadsheet with **3 columns** and save it as `exclusions.csv`:
 
@@ -235,9 +244,11 @@ Repeats the search's title exclusions, in case one slipped through.
 
 - Plain English: *"True if the job title does not contain any of these whole words: interim, fractional, acting, consultant, advisor, part-time, part time, outsourced."*
 - Formula:
+
 ```javascript
 !/\b(interim|fractional|acting|consultant|advisor|part[- ]?time|outsourced)\b/i.test({{Job Title}} || "")
 ```
+
 **Check:** "Interim CFO" → false. "Fractional Controller" → false. "VP Finance" → true. "Assistant Controller" → true.
 
 ### 3.2 `Days Since Start`
@@ -246,9 +257,11 @@ Start dates come as year and month. This counts days from the **15th** of the st
 
 - Plain English: *"Number of days between the 15th of the Start Date month (format YYYY-MM) and today, never below 0. Blank if Start Date is blank."*
 - Formula:
+
 ```javascript
 {{Start Date}} ? Math.max(0, Math.floor((Date.now() - new Date(Number({{Start Date}}.slice(0, 4)), Number({{Start Date}}.slice(5, 7)) - 1, 15).getTime()) / 86400000)) : null
 ```
+
 **Check:** someone who started `2026-09` shows about 60 in mid-November 2026.
 
 ### 3.3 `Exclusion Match` (lookup)
@@ -263,6 +276,7 @@ Start dates come as year and month. This counts days from the **15th** of the st
 
 - Plain English: *"True if Title OK is true, Days Since Start is not blank and is 90 or less, and Exclusion Match found nothing."*
 - Formula:
+
 ```javascript
 {{Title OK?}} === true && {{Days Since Start}} !== null && {{Days Since Start}} <= 90 && !{{Exclusion Match}}
 ```
@@ -367,7 +381,7 @@ These are formulas so they can travel to `Finance Leaders` through the lookup in
 | `ERP Excluded?` | True if Job Text has the word sap not followed by concur, the word oracle not followed by netsuite, or workday followed by financials, financial management or erp | `/\bsap\b(?!\s*concur)\|\boracle\b(?!\s*netsuite)\|\bworkday\s+(financials\|financial management\|erp)\b/.test({{Job Text}} \|\| "")` |
 | `ICP Final?` | True if ICP Pass is true and ERP Excluded is not true | `{{ICP Pass?}} === true && {{ERP Excluded?}} !== true` |
 
-> **Watch `ERP Excluded?`:** "SAP Concur" is an expense tool and "Oracle NetSuite" is a mid-market ERP, so neither excludes. Bare "Workday" doesn't exclude either: it's usually Workday HCM (the HR system) or the ordinary word "workday". Still filter `ERP Excluded? = true` and read the job text for each one before trusting it (spec section 4, signal 6).
+> **Watch** `ERP Excluded?`**:** "SAP Concur" is an expense tool and "Oracle NetSuite" is a mid-market ERP, so neither excludes. Bare "Workday" doesn't exclude either: it's usually Workday HCM (the HR system) or the ordinary word "workday". Still filter `ERP Excluded? = true` and read the job text for each one before trusting it (spec section 4, signal 6).
 >
 > **Check the formulas on test text:** "experience with sap concur" → Incumbent Tool "SAP Concur", ERP Excluded false. "oracle netsuite" → ERP "NetSuite", ERP Excluded false. "sap s/4hana" → ERP Excluded true. "workday financials" → true. "we use workday for hr" → false. "concurrent projects" → Incumbent Tool blank.
 
@@ -383,15 +397,20 @@ These are formulas so they can travel to `Finance Leaders` through the lookup in
 The spec contacts **one leader per company** (spec section 2, Recipient): among the leaders who pass the person gates, the most recent start date wins; on a tie, the economic buyer; if still tied, the first row. If that leader fails a later check, the company is held: nobody else there is contacted this run.
 
 In `Companies`:
+
 1. **+ Add column** → **Lookup multiple rows in other table** → table `Finance Leaders`, match `Company Domain` = `{{Company Domain}}`. Name it `Leaders Found`.
 2. Formula `Leaders Count`: *"number of rows in Leaders Found where Pass Person Gates is true"*:
+
 ```javascript
 ({{Leaders Found}} || []).filter(p => p?.["Pass Person Gates?"] === true).length
 ```
+
 3. Formula `Chosen Leader Profile`: *"Of the rows in Leaders Found where Pass Person Gates is true, sort by Start Date, newest first; on the same Start Date, put CFO, Chief Financial Officer, VP or SVP Finance and Head of Finance titles first. Return the LinkedIn Profile of the first row."* Field names depend on your lookup cell; let the AI helper adjust them:
+
 ```javascript
 ((({{Leaders Found}} || []).filter(p => p?.["Pass Person Gates?"] === true).sort((a, b) => (b?.["Start Date"] || "").localeCompare(a?.["Start Date"] || "") || (/\bcfo\b|chief financial officer|\bs?vp,? (of )?finance\b|head of finance/i.test(b?.["Job Title"] || "") - /\bcfo\b|chief financial officer|\bs?vp,? (of )?finance\b|head of finance/i.test(a?.["Job Title"] || "")))[0]) || {})["LinkedIn Profile"] || ""
 ```
+
 **Check:** at a company with two passing leaders, the newer one's profile shows. If they started in the same month, the CFO-type title wins.
 
 ### 6.2 Look the company up from each person
@@ -421,6 +440,7 @@ In `Finance Leaders`:
 Use the AI formula helper. Plain English: *"From the Enrich Person result, take the most recent job that is not the current job. Return its company name."* Then the same for its domain.
 
 The formula will look roughly like this. **The field names depend on what your Enrich Person cell shows, so let the AI helper write it from the real cell:**
+
 ```javascript
 {{Enrich Person}}?.experience?.find(e => !e.is_current)?.company_name || ""
 ```
@@ -428,6 +448,7 @@ The formula will look roughly like this. **The field names depend on what your E
 ### 7.3 `Joined From Outside?`
 
 - Plain English: *"True if Previous Company is not empty and Previous Domain is different from Company Domain."*
+
 ```javascript
 !!{{Previous Company}} && {{Previous Domain}} !== {{Company Domain}}
 ```
@@ -440,7 +461,7 @@ The formula will look roughly like this. **The field names depend on what your E
 
 1. **+ Add column** → **Use AI**.
 2. Prompt:
-   > *"Here is a person's work history: {{Enrich Person}}. Are they currently employed at the company with domain {{Company Domain}} as {{Job Title}} or a similar finance leadership title? Answer YES, NO or REVIEW (REVIEW if the evidence is unclear). Give one short piece of evidence from the work history."*
+   > *"Here is a person's work history: {{Enrich Person}}. Are they currently employed at the company with domain {{Cocmpany Domain}} as {{Job Title}} or a similar finance leadership title? Answer YES, NO or REVIEW (REVIEW if the evidence is unclear). Give one short piece of evidence from the work history."*
 3. Output format: **JSON**, with exactly these fields:
    - `response`: text, must be one of `YES`, `NO`, `REVIEW`
    - `evidence`: text
@@ -461,11 +482,13 @@ All formulas, all free. They implement spec sections 4, 5 and 7.
 
 - **Plain English:** *"ECONOMIC_BUYER if the job title is CFO, Chief Financial Officer, VP Finance, VP of Finance, SVP Finance or Head of Finance. Otherwise CHAMPION if it contains Controller, VP of Accounting, Director of Accounting or Chief Accounting Officer. Otherwise blank."*
 - **Formula:**
+
 ```javascript
 /\bcfo\b|chief financial officer|\b(s?vp),? (of )?finance\b|head of finance/i.test({{Job Title}} || "") ? "ECONOMIC_BUYER"
 : /controller|vp,? (of )?accounting|director of accounting|chief accounting officer/i.test({{Job Title}} || "") ? "CHAMPION"
 : ""
 ```
+
 - **Check:** "VP Finance" → ECONOMIC_BUYER. "Corporate Controller" → CHAMPION. "Chief Accounting Officer" → CHAMPION.
 
 ### 8.2 `Finance Roles Open`
@@ -474,6 +497,7 @@ Counts the company's finance job posts, **leaving out posts in the leader's own 
 
 - **Plain English:** *"Split Finance Job Titles on ' | '. Count the titles that are not empty, leaving out any title containing 'controller' when Leader Persona is CHAMPION."*
 - **Formula:**
+
 ```javascript
 ({{Finance Job Titles}} || "").split(" | ").filter(t => t && !({{Leader Persona}} === "CHAMPION" && /controller/i.test(t))).length
 ```
@@ -482,6 +506,7 @@ Counts the company's finance job posts, **leaving out posts in the leader's own 
 
 - **Plain English:** *"The first title that Finance Roles Open counted. Blank if none."*
 - **Formula:**
+
 ```javascript
 ({{Finance Job Titles}} || "").split(" | ").filter(t => t && !({{Leader Persona}} === "CHAMPION" && /controller/i.test(t)))[0] || ""
 ```
@@ -489,6 +514,7 @@ Counts the company's finance job posts, **leaving out posts in the leader's own 
 ### 8.4 `Hiring Cluster`
 
 - **Plain English:** *"NOT_HIRING if Finance Roles Open is 0, ONE_ROLE if it is 1, TEAM_BUILD if it is 2 or more."*
+
 ```javascript
 {{Finance Roles Open}} >= 2 ? "TEAM_BUILD" : {{Finance Roles Open}} === 1 ? "ONE_ROLE" : "NOT_HIRING"
 ```
@@ -498,9 +524,11 @@ Counts the company's finance job posts, **leaving out posts in the leader's own 
 The spec's 6 cells are persona x hiring.
 
 - **Plain English:** *"For ECONOMIC_BUYER: C1 if NOT_HIRING, C2 if ONE_ROLE, C3 if TEAM_BUILD. For CHAMPION: C4 if NOT_HIRING, C5 if ONE_ROLE, C6 if TEAM_BUILD. Blank if Leader Persona is blank."*
+
 ```javascript
 ({"ECONOMIC_BUYER": {"NOT_HIRING": "C1", "ONE_ROLE": "C2", "TEAM_BUILD": "C3"}, "CHAMPION": {"NOT_HIRING": "C4", "ONE_ROLE": "C5", "TEAM_BUILD": "C6"}})[{{Leader Persona}}]?.[{{Hiring Cluster}}] || ""
 ```
+
 **Check:** filter by each cell and read 1 row per cell. Does the title match the persona, and the job posts match the hiring cluster?
 
 ### 8.6 The timing test: `Start Bucket`, `Send Bucket`, `Send Now?`
@@ -522,12 +550,15 @@ The spec (section 7) tests whether contacting a leader in their first, second or
 ### 8.7 `Chosen Leader` and `Ready to Contact?`
 
 1. Formula `Chosen Leader?`: *"True if Chosen Leader Profile equals this row's LinkedIn Profile."* (spec section 2, Recipient)
+
 ```javascript
 !!{{LinkedIn Profile}} && {{Chosen Leader Profile}} === {{LinkedIn Profile}}
 ```
+
 2. Formula `Ready to Contact?`. Every check from the spec in one column. Only rows with **true** get an email lookup.
 
 - Plain English: *"True if all of these are true: Pass Person Gates, ICP Final, Joined From Outside, Still Employed is YES, Cell is not blank, Send Now, and Chosen Leader."*
+
 ```javascript
 {{Pass Person Gates?}} === true && {{ICP Final?}} === true && {{Joined From Outside?}} === true && {{Still Employed?}}?.response === "YES" && !!{{Cell}} && {{Send Now?}} === true && {{Chosen Leader?}} === true
 ```
@@ -560,20 +591,119 @@ The spec (section 7) tests whether contacting a leader in their first, second or
 
 **Why:** the spec's copy is approved, and turning its lines into formula columns is a stretch step (Week 2 brief step 11). What every build needs are the **variables** the spec's contract allows (spec section 6), so the copy has clean inputs.
 
+### 10.1 Variables
+
 All formulas, all free. Each only needs to work on `Ready to Contact?` rows.
 
 | Column | Spec variable | Plain English | Formula |
 |---|---|---|---|
 | `Company Short` | `{{company_name}}` | Company name without Inc, LLC, Ltd, Corp | `({{Company}} \|\| "").replace(/,?\s+(inc\|llc\|ltd\|corp\|corporation)\.?$/i, "").trim()` |
 | `Start Month` | `{{start_month}}` | Month name of Start Date, e.g. "September" | `["January","February","March","April","May","June","July","August","September","October","November","December"][Number(({{Start Date}} \|\| "").slice(5, 7)) - 1] \|\| ""` |
-| `Role Title` | `{{role_title}}` | First Role Title, only in the hiring cells C2, C3, C5, C6; blank otherwise | `["C2","C3","C5","C6"].includes({{Cell}}) ? {{First Role Title}} : ""` |
+| `Role Title` | `{{role_title}}` | First Role Title, cleaned, only in the hiring cells C2, C3, C5, C6; blank otherwise | See 10.2, column 3 |
 | `Proof Customer` | `{{social_proof}}` (which story) | Foursquare for C1 and C6, Brandt for C2 and C5, TaskHuman for C3, Perplexity for C4 | `({"C1": "Foursquare", "C2": "Brandt", "C3": "TaskHuman", "C4": "Perplexity", "C5": "Brandt", "C6": "Foursquare"})[{{Cell}}] \|\| ""` |
 
-The other variables already exist as columns: `{{first_name}}` = `First Name`, `{{leader_title}}` = `Job Title`, `{{start_bucket}}` = `Start Bucket`, `{{incumbent_tool}}` = `Incumbent Tool`, `{{erp}}` = `ERP`. `{{sender_name}}` comes from `context/messaging/facts.md` ("Segun (GTM portfolio build)") and goes in the sequencer signature, not in Clay.
+The other variables already exist as columns: `{{first_name}}` = `First Name Clean` (10.2), `{{leader_title}}` = `Leader Title` (10.2), `{{start_bucket}}` = `Start Bucket`, `{{incumbent_tool}}` = `Incumbent Tool`, `{{erp}}` = `ERP`. `{{sender_name}}` comes from `context/messaging/facts.md` ("Segun (GTM portfolio build)") and goes in the sequencer signature, not in Clay.
 
 > `Incumbent Tool` and `ERP` may only be used in the hiring cells (spec branch coverage). C1 and C4 rows can have a value from the company's job text but must not use it.
 
 **Check:** one row per cell. Is `Role Title` blank in C1 and C4? Does `Proof Customer` match the table above?
+**Cost:** free.
+
+### 10.2 Email 1 lines as formulas (Week 2 stretch step 11)
+
+**Why:** every line of Email 1 that changes by row becomes a formula column, so each ready row carries its finished lines. Free, no AI, identical every time. The wording is copied from the spec's Email 1 section. The subject, the fixed lines (L3 and the CTA), the spintax and the signature stay in the sequencer template, not in Clay.
+
+Add these formula columns to `Finance Leaders`, in this order:
+
+1. `First Name Clean`. Plain English: *First Name with nicknames in brackets, Dr/Mr/Ms, emojis and anything after the first word removed. ALL CAPS or all lowercase becomes Capitalised; mixed case such as DeShawn is kept.*
+
+```javascript
+!{{First Name}} ? "" : [String({{First Name}}).replace(/\([^)]*\)/g, " ").replace(/^\s*(dr|mr|mrs|ms)\.?\s+/i, "").replace(/[^A-Za-z\u00C0-\u00FF' -]/g, " ").trim().split(/\s+/)[0] || ""].map(w => (w === w.toUpperCase() || w === w.toLowerCase()) ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w)[0]
+```
+
+2. `Leader Title`. Plain English: *Job Title cut at the first " | ", " - ", en or em dash, " · ", " @ ", " at " or "(". "VP Finance | Ex-Stripe | CPA" becomes "VP Finance".*
+
+```javascript
+String({{Job Title}} || "").split(/\s+(?:\||-|\u2013|\u2014|\u00B7|@|at)\s+|\s*\(/)[0].replace(/\s+/g, " ").trim()
+```
+
+3. `Role Title`. Plain English: *Only in cells C2, C3, C5 and C6: First Role Title cut at " | ", " - ", an en or em dash, "(" or ",", with a trailing I, II, III or IV removed. "Staff Accountant II - Remote (US)" becomes "Staff Accountant". Blank in C1 and C4. This replaces the Role Title formula in the table above.*
+
+```javascript
+["C2","C3","C5","C6"].includes({{Cell}}) ? String({{First Role Title}} || "").split(/\s+(?:\||-|\u2013|\u2014)\s+|\s*[(,]/)[0].replace(/\s+(I{1,3}|IV)$/, "").replace(/\s+/g, " ").trim() : ""
+```
+
+4. `E1 Line 1`. Plain English: *Blank unless Ready to Contact is true and Leader Title, Company Short and Start Month are filled. Otherwise the spec's L1 sentence for the row's Start Bucket.*
+
+```javascript
+{{Ready to Contact?}} !== true || !{{Leader Title}} || !{{Company Short}} || !{{Start Month}} ? ""
+: {{Start Bucket}} === "FIRST_MONTH" ? "You're a few weeks into the " + {{Leader Title}} + " role at " + {{Company Short}} + ", so you're probably still learning how money moves there."
+: {{Start Bucket}} === "SECOND_MONTH" ? "You took over as " + {{Leader Title}} + " at " + {{Company Short}} + " in " + {{Start Month}} + ", so you're likely mapping how money moves there by now."
+: {{Start Bucket}} === "THIRD_MONTH" ? "You've been " + {{Leader Title}} + " at " + {{Company Short}} + " since " + {{Start Month}} + ", so you've probably got a clear picture of how money moves there."
+: ""
+```
+
+5. `E1 Line 2`. Plain English: *Blank unless Ready to Contact is true. C1 and C4 get their fixed sentence. C2, C3, C5 and C6 need a Role Title (blank without one) and get their sentence with "a" or "an" before the role.*
+
+```javascript
+{{Ready to Contact?}} !== true ? ""
+: {{Cell}} === "C1" ? "My guess is a lot of it runs through vendors and software subscriptions, and you're sorting it with the team you have."
+: {{Cell}} === "C4" ? "In a software company, my guess is a lot of it runs through card transactions and subscriptions that need coding every month."
+: !{{Role Title}} ? ""
+: {{Cell}} === "C2" ? "With " + (/^[aeiou]/i.test({{Role Title}}) ? "an " : "a ") + {{Role Title}} + " role open, it sounds like more volume is landing on finance."
+: {{Cell}} === "C3" ? "With several finance roles open, including " + (/^[aeiou]/i.test({{Role Title}}) ? "an " : "a ") + {{Role Title}} + ", it reads like you're building the team for the next stage."
+: {{Cell}} === "C5" ? "With " + (/^[aeiou]/i.test({{Role Title}}) ? "an " : "a ") + {{Role Title}} + " role open, my guess is accounting needs more hands for coding and the close."
+: {{Cell}} === "C6" ? "With several finance roles open, including " + (/^[aeiou]/i.test({{Role Title}}) ? "an " : "a ") + {{Role Title}} + ", you're probably deciding how the new team will work."
+: ""
+```
+
+6. `Social Proof`. Plain English: *Blank unless Ready to Contact is true. Otherwise the spec's L4 proof line for the row's Cell.*
+
+```javascript
+{{Ready to Contact?}} !== true ? "" : ({
+"C1": "Foursquare's Head of Business Operations put it this way: \"We've eliminated rogue spend and cut our vendor stack by a third.\"",
+"C2": "Brandt's VP of Accounting faced the same choice: \"instead of hiring our way through it, we fixed the workflow.\"",
+"C3": "TaskHuman's Controller described that stage this way: \"We were growing too fast and needed a solution that could match that scale.\"",
+"C4": "Perplexity's Controller: \"Gone are the days of scrambling to chase receipts, manually coding really large data sets.\"",
+"C5": "Per Ramp's case study, Brandt, a software company, now closes its books 15 to 20 hours faster.",
+"C6": "Foursquare's Head of Business Operations: \"The average person can figure Ramp out without training. That's what drives 100% adoption.\""
+})[{{Cell}}] || ""
+```
+
+7. `Email 1 Preview`. Plain English: *For reading only, never sent: the whole Email 1 with the first spintax option, blank if any line is blank.*
+
+```javascript
+!{{First Name Clean}} || !{{E1 Line 1}} || !{{E1 Line 2}} || !{{Social Proof}} ? "" : {{First Name Clean}} + ",\n\n" + {{E1 Line 1}} + "\n\n" + {{E1 Line 2}} + "\n\nRamp puts your whole finance stack in one place: cards, expenses, bills and the close.\n\n" + {{Social Proof}} + "\n\nWorth sending over the full story?\n\nSegun (GTM portfolio build)"
+```
+
+**One rendering rule beyond the spec's text:** the spec writes "a {{role_title}}". The formula writes "an" when the role title starts with a vowel (an Accounting Manager, an AP Specialist), so the line doesn't read "a Accounting Manager".
+
+**Tested before writing this guide:** the formulas were run outside Clay against the spec file itself. All 3 L1 versions, all 6 L2 versions and all 6 L4 versions match the spec word for word (apart from the "an" rule), and 25 more cases check the blanks and the name and title cleaning.
+
+**Check in Clay:**
+
+1. Filter `Ready to Contact?` = true. Open `Email 1 Preview` on one row per cell you have.
+2. Read two previews from different cells out loud. Do they sound like a person wrote them?
+3. Rows that aren't ready must show blank lines. A ready row with a blank line is missing an input (usually `Role Title` or `Start Month`): fix the input, never type over the line.
+
+**Sequencer template (stretch step 14):** map `First Name Clean` to `first_name`, and `E1 Line 1`, `E1 Line 2` and `Social Proof` to custom fields `e1_line_1`, `e1_line_2` and `social_proof`. The template is:
+
+```
+{{first_name}},
+
+{{e1_line_1}}
+
+{{e1_line_2}}
+
+Ramp puts your whole finance stack in one place: {cards, expenses, bills and the close|the card, expenses, bills and the close}.
+
+{{social_proof}}
+
+{Worth sending over the full story?|Want me to send the full story?|Should I send over how they did it?}
+
+Segun (GTM portfolio build)
+```
+
 **Cost:** free.
 
 ---
@@ -604,8 +734,8 @@ In the `Ready to send` view, hide helper formulas (Days Since Start, Finance Job
 
 1. In the sequencer, create a campaign called `New Finance Leader · Software · v1`, and **leave it paused**. The template can hold the approved copy from the spec; the campaign still never sends.
 2. In `Finance Leaders`: **+ Add column** → the sequencer's "Add lead to campaign" action.
-3. Map: email `{{Work Email}}`, first name `{{First Name}}`, company `{{Company Short}}`, and custom fields `leader_title`, `start_month`, `start_bucket`, `role_title`, `incumbent_tool`, `erp`, `cell`, `proof_customer` → the matching columns.
-4. **Run condition:** `{{Ready to Contact?}} === true && {{Email Status}} === "valid"`.
+3. Map: email `{{Work Email}}`, first name `{{First Name Clean}}`, company `{{Company Short}}`, the Email 1 lines `e1_line_1`, `e1_line_2`, `social_proof` (Part 10.2), and custom fields `leader_title`, `start_month`, `start_bucket`, `role_title`, `incumbent_tool`, `erp`, `cell`, `proof_customer` → the matching columns.
+4. **Run condition:** `{{Ready to Contact?}} === true && {{Email Status}} === "valid" && !!{{Email 1 Preview}}` (no lead is pushed with a blank line).
 5. **Stop.** Don't run it.
 
 LinkedIn steps (spec section 7) become tasks for a rep once HubSpot is set up in Week 3. The `LinkedIn only` view is their list.
@@ -639,15 +769,15 @@ Watch the Actions counter (top of Clay) before and after each paid step, and wri
 
 ## Final checklist
 
-- [ ] Auto-run is **off** on every table.
-- [ ] Every paid column has a **run condition**.
-- [ ] Every paid column was tested on **1 row** (AI columns: 2 rows you judged yourself) and the cell was read before running more.
-- [ ] `Companies` has no duplicate domains.
-- [ ] No company from `Exclusions` appears in `Ready to send`.
-- [ ] Every `Ready to Contact?` row has `Still Employed?` = YES and a cell.
-- [ ] Every company with 2+ passing leaders has exactly one row with `Chosen Leader?` true.
-- [ ] `ERP Excluded?` true rows were read by hand.
-- [ ] Copy variables checked on one row per cell.
+- [x] Auto-run is **off** on every table.
+- [x] Every paid column has a **run condition**.
+- [x] Every paid column was tested on **1 row** (AI columns: 2 rows you judged yourself) and the cell was read before running more.
+- [x] `Companies` has no duplicate domains.
+- [x] No company from `Exclusions` appears in `Ready to send`.
+- [x] Every `Ready to Contact?` row has `Still Employed?` = YES and a cell.
+- [x] Every company with 2+ passing leaders has exactly one row with `Chosen Leader?` true.
+- [x] `ERP Excluded?` true rows were read by hand.
+- [x] Copy variables checked on one row per cell.
 - [ ] Sequencer campaign exists, **paused**, push column built and **not run**.
 - [ ] Actions spent are written down per step.
 - [ ] The search counts from Part 2.3 are written down (they replace the spec's unmeasured volume).
@@ -674,7 +804,7 @@ Watch the Actions counter (top of Clay) before and after each paid step, and wri
 
 ## Things the spec needs to fix
 
-Found while writing this guide (1 to 10) and in the Week 2 step 1 readiness check (11 to 14). **All 14 were applied to `workflow-spec.md` on 2026-11-23, owner-approved**, with the recommended option for each (3: name the four labels, no AI check in v1; 4: the suggested rule, held if the chosen leader fails; 5: whole-word "Concur"; 6: Workday Financials, Workday Financial Management or Workday ERP only). Kept here as a record.
+Found while writing this guide (1 to 10) and in the Week 2 step 1 readiness check (11 to 14). **All 14 were applied to** `workflow-spec.md` **on 2026-11-23, owner-approved**, with the recommended option for each (3: name the four labels, no AI check in v1; 4: the suggested rule, held if the chosen leader fails; 5: whole-word "Concur"; 6: Workday Financials, Workday Financial Management or Workday ERP only). Kept here as a record.
 
 1. **Section 1 and 4 (start window and buckets):** Clay gives start dates as year and month only, so "0 to 90 days" becomes "3 months or less" in the search, and `Days Since Start` is counted from the 15th of the month (up to about 15 days off). The 30/60/90-day buckets are approximate. Say so in the spec.
 2. **Section 2 (size):** Clay's company size buckets don't split at 100. The search uses 51-200, 201-500 and 501-1,000, and the 100 to 999 band is enforced after Enrich Company. No change to the band, just note where it's enforced.
@@ -687,6 +817,6 @@ Found while writing this guide (1 to 10) and in the Week 2 step 1 readiness chec
 9. **Section 2 (exclusions):** partner-sourced accounts, open opportunities and recent losses need HubSpot, which doesn't exist until Week 3. Until then the Exclusions table holds Ramp, its competitors and research-named customers only.
 10. **Section 7 (channel):** the sequencer and LinkedIn tool aren't chosen, so the send layer is built and paused. Update the spec when they're chosen.
 11. **Section 4, signal 6 (SAP Concur and Oracle NetSuite):** an exclusion on the bare words "SAP" or "Oracle" also matched "SAP Concur" (an expense tool, signal 5) and "Oracle NetSuite" (the first ERP facts.md approves). Now "SAP" excludes only when not followed by "Concur", and "Oracle" only when not followed by "NetSuite".
-12. **Section 3 (`Still Employed?`):** the spec named only the YES / NO / REVIEW answers. Now it also names the `evidence` field and says REVIEW is held for a hand check.
+12. **Section 3 (**`Still Employed?`**):** the spec named only the YES / NO / REVIEW answers. Now it also names the `evidence` field and says REVIEW is held for a hand check.
 13. **Section 4 (Clay source per signal):** the signals table now has a Clay source column, as the Week 2 brief's step 1 asks.
 14. **Notes, section 6 and Next:** said `context/messaging/facts.md` didn't exist yet. Updated.
