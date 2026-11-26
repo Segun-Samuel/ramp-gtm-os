@@ -2,7 +2,9 @@
 
 The Week 2 build of [workflow-spec.md](../workflow-spec.md) in Clay, made by following the [Clay build guide](new-finance-leader-software-clay-build-guide.md). It is a test run: nothing is sent.
 
-**Clay table (Finance Leaders, view access):** https://app.clay.com/shared-table/share_0tp45swxBXdBZ9WgVrh
+**Clay workbook (all four tables, view access):** https://app.clay.com/shared-workbook/share_0tp46kbNBuW59dTVQ7x
+
+Finance Leaders table on its own: https://app.clay.com/shared-table/share_0tp45swxBXdBZ9WgVrh
 
 No lead data is kept in this repo: no exports, names or emails. The counts and costs below come from the Clay tables, as reported by the owner on 2026-11-26.
 
