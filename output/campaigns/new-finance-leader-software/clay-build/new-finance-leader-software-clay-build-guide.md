@@ -618,19 +618,19 @@ Add these formula columns to `Finance Leaders`, in this order:
 1. `First Name Clean`. Plain English: *First Name with nicknames in brackets, Dr/Mr/Ms, emojis and anything after the first word removed. ALL CAPS or all lowercase becomes Capitalised; mixed case such as DeShawn is kept.*
 
 ```javascript
-!{{First Name}} ? "" : [String({{First Name}}).replace(/\([^)]*\)/g, " ").replace(/^\s*(dr|mr|mrs|ms)\.?\s+/i, "").replace(/[^A-Za-z\u00C0-\u00FF' -]/g, " ").trim().split(/\s+/)[0] || ""].map(w => (w === w.toUpperCase() || w === w.toLowerCase()) ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w)[0]
+!{{First Name}} ? "" : [String({{First Name}}).replace(/\([^)]*\)/g, " ").replace(/^\s*(dr|mr|mrs|ms)\.?\s+/i, "").replace(/[^A-Za-zÀ-ÖØ-öø-ÿ' -]/g, " ").trim().split(/\s+/)[0] || ""].map(w => (w === w.toUpperCase() || w === w.toLowerCase()) ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w)[0]
 ```
 
-2. `Leader Title`. Plain English: *Job Title cut at the first " | ", " - ", en or em dash, " · ", " @ ", " at " or "(". "VP Finance | Ex-Stripe | CPA" becomes "VP Finance".*
+2. `Leader Title`. Plain English: *Job Title cut at the first punctuation mark with a space on each side (such as | - · @ / or a long dash), at " at ", or at "(". "VP Finance | Ex-Stripe | CPA" becomes "VP Finance".*
 
 ```javascript
-String({{Job Title}} || "").split(/\s+(?:\||-|\u2013|\u2014|\u00B7|@|at)\s+|\s*\(/)[0].replace(/\s+/g, " ").trim()
+String({{Job Title}} || "").split(/\s+(?:[^\w\s&'.,]+|at)\s+|\s*\(/)[0].replace(/\s+/g, " ").trim()
 ```
 
-3. `Role Title`. Plain English: *Only in cells C2, C3, C5 and C6: First Role Title cut at " | ", " - ", an en or em dash, "(" or ",", with a trailing I, II, III or IV removed. "Staff Accountant II - Remote (US)" becomes "Staff Accountant". Blank in C1 and C4. This replaces the Role Title formula in the table above.*
+3. `Role Title`. Plain English: *Only in cells C2, C3, C5 and C6: First Role Title cut at the first punctuation mark with a space on each side (except /), or at "(" or ",", with a trailing I, II, III or IV removed. "Staff Accountant II - Remote (US)" becomes "Staff Accountant". Blank in C1 and C4. This replaces the Role Title formula in the table above.*
 
 ```javascript
-["C2","C3","C5","C6"].includes({{Cell}}) ? String({{First Role Title}} || "").split(/\s+(?:\||-|\u2013|\u2014)\s+|\s*[(,]/)[0].replace(/\s+(I{1,3}|IV)$/, "").replace(/\s+/g, " ").trim() : ""
+["C2","C3","C5","C6"].includes({{Cell}}) ? String({{First Role Title}} || "").split(/\s+[^\w\s&'.,\/]+\s+|\s*[(,]/)[0].replace(/\s+(I{1,3}|IV)$/, "").replace(/\s+/g, " ").trim() : ""
 ```
 
 4. `E1 Line 1`. Plain English: *Blank unless Ready to Contact is true and Leader Title, Company Short and Start Month are filled. Otherwise the spec's L1 sentence for the row's Start Bucket.*
@@ -678,13 +678,16 @@ String({{Job Title}} || "").split(/\s+(?:\||-|\u2013|\u2014|\u00B7|@|at)\s+|\s*\
 
 **One rendering rule beyond the spec's text:** the spec writes "a {{role_title}}". The formula writes "an" when the role title starts with a vowel (an Accounting Manager, an AP Specialist), so the line doesn't read "a Accounting Manager".
 
-**Tested before writing this guide:** the formulas were run outside Clay against the spec file itself. All 3 L1 versions, all 6 L2 versions and all 6 L4 versions match the spec word for word (apart from the "an" rule), and 25 more cases check the blanks and the name and title cleaning.
+**No `\u` codes in formulas:** Clay's parser rejects escape codes such as `–` (rex LEARNINGS #56), even though the JavaScript is valid. The column then shows an error and keeps old or empty values. These formulas use literal characters only. Fixed 2026-11-26: the first version of columns 1 to 3 used escape codes.
+
+**Tested before writing this guide:** the formulas were run outside Clay against the spec file itself. All 3 L1 versions, all 6 L2 versions and all 6 L4 versions match the spec word for word (apart from the "an" rule), and 30 more cases check the blanks and the name and title cleaning. All seven also pass rex's `lint_clay_formula()`.
 
 **Check in Clay:**
 
-1. Filter `Ready to Contact?` = true. Open `Email 1 Preview` on one row per cell you have.
-2. Read two previews from different cells out loud. Do they sound like a person wrote them?
-3. Rows that aren't ready must show blank lines. A ready row with a blank line is missing an input (usually `Role Title` or `Start Month`): fix the input, never type over the line.
+1. After pasting each formula, check its column header shows no error and the cells fill in.
+2. Filter `Ready to Contact?` = true. Open `Email 1 Preview` on one row per cell you have.
+3. Read two previews from different cells out loud. Do they sound like a person wrote them?
+4. Rows that aren't ready must show blank lines. A ready row with a blank line is missing an input (usually `Role Title` or `Start Month`): fix the input, never type over the line.
 
 **Sequencer template (stretch step 14):** map `First Name Clean` to `first_name`, and `E1 Line 1`, `E1 Line 2` and `Social Proof` to custom fields `e1_line_1`, `e1_line_2` and `social_proof`. The template is:
 
@@ -717,6 +720,7 @@ In `Finance Leaders`, create these views (**+ View** or the view dropdown at the
 | View | Filter | Who uses it |
 |---|---|---|
 | `Ready to send` | `Ready to Contact?` = true AND `Email Status` = valid | The person loading the sequencer |
+| `Held` | `Pass Person Gates?` = true AND `ICP Final?` = true AND `Ready to Contact?` = false | Good-fit leaders a later check held back (promotion, REVIEW, not the chosen leader, waiting for their send bucket). The Week 2 brief asks for this view by name |
 | `LinkedIn only` | `LinkedIn Only?` = true | The rep doing LinkedIn steps |
 | `Waiting for send bucket` | `ICP Final?` = true AND `Send Now?` = false | Next monthly run |
 | `Second leaders` | `Leaders Count` >= 2 AND `Pass Person Gates?` = true AND `Chosen Leader?` = false | Spot-checking the one-per-company rule |

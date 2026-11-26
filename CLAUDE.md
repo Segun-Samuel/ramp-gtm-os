@@ -53,7 +53,8 @@ Read the folders in this list when the task matches.
   - campaign-strategy.md: 18 ranked campaign ideas with mother intent, tier, segment, signal, angle, volume and difficulty.
   - new-finance-leader-software/: the Tier 1 new finance leader workflow for US software companies.
     - workflow-spec.md: the spec (COPY-APPROVED): trigger, inclusion, sources, signals, routing matrix, variables, cadence, and the approved emails and DMs.
-    - clay-build/: the Clay build plan (Week 2).
+    - clay-build/: the Clay build plan and build record (Week 2).
+      - README.md: the Clay workbook link, tables, funnel and cost per step from the test run. exclusions.csv sits here too but is local only (gitignored).
       - new-finance-leader-software-clay-build-guide.md: step-by-step Clay build guide for the spec, with costs.
       - new-finance-leader-software-clay-flow.json, .html and .png: the Clay build as a flow diagram (source, rendered page, image).
 - tools/: scripts and helpers. Read before running any bulk data job.
