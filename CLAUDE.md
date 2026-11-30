@@ -35,6 +35,8 @@ Read the folders in this list when the task matches.
   - market.md: regulation, economy, technology, market size and fraud trends around Ramp's buyers.
   - signals.md: buying signals and trigger events a GTM team can detect from public data.
   - voice.md: verbatim library of how Ramp describes itself, with phrase counts.
+  - reports/Ramp launches and reputation 2026.md: Ramp's 2026 launches, street cred (press, analysts, reviews) and incumbent-tool and ERP briefs, with a signal-to-angle map and a do-not-claim list (2026-11-30).
+  - research_notes/Ramp launches and reputation 2026/: the four sourced notes behind that report (launches, press and analysts, practitioner sentiment, incumbents and ERPs).
 - diagrams/: the GTM system flow chart. Read when redrawing the system.
   - ramp-gtm-system.json: source spec for the Miro chart, drawn from context/docs/gtm-system.md.
   - ramp-gtm-system.png and ramp-gtm-system.svg: image exports of the same chart.

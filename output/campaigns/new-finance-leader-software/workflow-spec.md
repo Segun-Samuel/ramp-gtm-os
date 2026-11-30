@@ -1,6 +1,6 @@
 # Workflow spec: New finance leader, software
 
-**Status:** COPY-APPROVED 2026-11-15 · E1, E2, E3, DM1, DM2 approved · persona review and human test applied 2026-11-15 · Clay readiness fixes (14) applied 2026-11-23, owner-approved
+**Status:** COPY-APPROVED 2026-11-15 · E1, E2, E3, DM1, DM2 approved · persona review and human test applied 2026-11-15 · Clay readiness fixes (14) applied 2026-11-23, owner-approved · C2 proof moved from Brandt to FirstBlood 2026-11-30, owner-approved (new line for the C2 L4 in Email 1)
 
 Slug: `new-finance-leader-software`. Built with `/build-workflow-spec` from `context/icp/icp.md` (v2.1), `context/icp/personas.md`, `context/icp/signal-matrix.md` (signal U2, with U1 and U7 as boosters) and `context/docs/gtm-system.md`. Approved section by section on 2026-11-14.
 
@@ -91,7 +91,7 @@ Economic buyer cells (C1 to C3) are about spend and headcount. Champion cells (C
 | Cell | Deterministic read | What it tells us (inferred situation) | The angle it earns |
 |---|---|---|---|
 | **C1** New CFO, not hiring | New Leader TRUE; Leader Persona = ECONOMIC_BUYER; Hiring Cluster = NOT_HIRING | A new finance head is reviewing where the money goes (vendors, software subscriptions, cards) with the team already in place. | Control vendor and software spend without adding finance staff. Proof: Foursquare, "We've eliminated rogue spend and cut our vendor stack by a third." |
-| **C2** New CFO, one finance role open | New Leader TRUE; ECONOMIC_BUYER; ONE_ROLE; `{{role_title}}` exists | A new finance head is adding one person to finance: more volume is landing on the team. | The hire-or-fix choice, from a software company that faced it. Proof: Brandt's VP of Accounting, "instead of hiring our way through it, we fixed the workflow so we can keep supporting the organization as we scale." Decide what the `{{role_title}}` does before they start. |
+| **C2** New CFO, one finance role open | New Leader TRUE; ECONOMIC_BUYER; ONE_ROLE; `{{role_title}}` exists | A new finance head is adding one person to finance: more volume is landing on the team. | The new hire starts on a system that already does the coding. Proof: FirstBlood's CFO (software), "We basically went from spending seven days coding down to one day, because the receipts are all there." Decide what the `{{role_title}}` does before they start. (Changed 2026-11-30 from Brandt's "instead of hiring our way through it": a company that is hiring should not be told to skip the hire. facts.md banned angles.) |
 | **C3** New CFO, two or more finance roles open | New Leader TRUE; ECONOMIC_BUYER; TEAM_BUILD; `{{role_title}}` exists | A new finance head is rebuilding the finance team for the company's next stage. | Build the stack for the next stage while hiring the team. Proof: TaskHuman's Controller, "We were growing too fast and needed a solution that could match that scale." Cards, bills, procurement and the close on one system before new hires inherit the old one. |
 | **C4** New Controller, not hiring | New Leader TRUE; Leader Persona = CHAMPION; Hiring Cluster = NOT_HIRING | A new Controller is learning the close as it runs today: in software, a high volume of card transactions and subscriptions. | High card volume coded without manual work. Proof: Perplexity runs about 7,000 to 9,000 card transactions a month; its Controller: "Gone are the days of scrambling to chase receipts, manually coding really large data sets." |
 | **C5** New Controller, one finance role open | New Leader TRUE; CHAMPION; ONE_ROLE; `{{role_title}}` exists | A new Controller is adding capacity to accounting. | Code spend in real time, not at month-end. Proof: Brandt's Staff Accountant, "We would have to wait until the statement closed at the end of the month to download all transactions." The new hire reviews exceptions instead of downloading statements. |
@@ -110,9 +110,9 @@ Economic buyer cells (C1 to C3) are about spend and headcount. Champion cells (C
 
 C1 and C4 rely only on the leader's arrival and the software setting. In the hiring cells, incumbent tool and ERP add one line each when present and are dropped when blank.
 
-**Niche-native check:** every angle depends on software-company traits: vendor and subscription sprawl, high card volume, company-wide adoption. C2 and C5 are the least niche; they are anchored to Brandt (a software company) and are the first to sharpen if copy reads generic.
+**Niche-native check:** every angle depends on software-company traits: vendor and subscription sprawl, high card volume, company-wide adoption. C2 and C5 are the least niche; they are anchored to FirstBlood (C2) and Brandt (C5), both software companies, and are the first to sharpen if copy reads generic.
 
-**Proof sources** (research, to be cleared into facts.md before copy): Foursquare (`customers.md` 3.10, `voice.md` 1), Brandt (`customers.md` 3.34 and 7, `signals.md` 2.1), TaskHuman (`signals.md` 2.1), Perplexity (`customers.md` 3.2).
+**Proof sources** (research, to be cleared into facts.md before copy): Foursquare (`customers.md` 3.10, `voice.md` 1), Brandt (`customers.md` 3.34 and 7, `signals.md` 2.1), TaskHuman (`signals.md` 2.1), Perplexity (`customers.md` 3.2), FirstBlood (`context/docs/case-studies.md`, added to facts.md 2026-11-30).
 
 ## 6. Variables contract [ENGINE]
 
@@ -126,7 +126,7 @@ C1 and C4 rely only on the leader's arrival and the software setting. In the hir
 | `{{role_title}}` | First Role Title (signal 4) | C2, C3, C5, C6 |
 | `{{incumbent_tool}}` | Incumbent Tool (signal 5) | C2, C3, C5, C6, only when not blank |
 | `{{erp}}` | ERP (signal 6) | C2, C3, C5, C6, only when not blank |
-| `{{social_proof}}` | Cell proof line from `context/messaging/facts.md` (Foursquare for C1 and C6, Brandt for C2 and C5, TaskHuman for C3, Perplexity for C4) | All |
+| `{{social_proof}}` | Cell proof line from `context/messaging/facts.md` (Foursquare for C1 and C6, FirstBlood for C2, TaskHuman for C3, Perplexity for C4, Brandt for C5) | All |
 | `{{sender_name}}` | `context/messaging/facts.md`, sender block ("Segun (GTM portfolio build)") | All |
 
 Tracking fields, never in copy: `Cell ID`, `Days Since Start`, `Start Bucket`, `Send Bucket`.
@@ -222,7 +222,7 @@ Ramp puts your whole finance stack in one place: {cards, expenses, bills and the
 
 **L4 `{{social_proof}}`, routes on Cell (exhaustive, no fallback)**
 - \+ C1: Foursquare's Head of Business Operations put it this way: "We've eliminated rogue spend and cut our vendor stack by a third."
-- \+ C2: Brandt's VP of Accounting faced the same choice: "instead of hiring our way through it, we fixed the workflow."
+- \+ C2: FirstBlood's CFO put it this way: "We basically went from spending seven days coding down to one day, because the receipts are all there." (2026-11-30, replaced the Brandt line)
 - \+ C3: TaskHuman's Controller described that stage this way: "We were growing too fast and needed a solution that could match that scale."
 - \+ C4: Perplexity's Controller: "Gone are the days of scrambling to chase receipts, manually coding really large data sets."
 - \+ C5: Per Ramp's case study, Brandt, a software company, now closes its books 15 to 20 hours faster.
@@ -244,7 +244,7 @@ Ramp puts your whole finance stack in one place: {cards, expenses, bills and the
 >
 > Ramp puts your whole finance stack in one place: cards, expenses, bills and the close.
 >
-> Brandt's VP of Accounting faced the same choice: "instead of hiring our way through it, we fixed the workflow."
+> FirstBlood's CFO put it this way: "We basically went from spending seven days coding down to one day, because the receipts are all there."
 >
 > Worth sending over the full story?
 >

@@ -600,7 +600,7 @@ All formulas, all free. Each only needs to work on `Ready to Contact?` rows.
 | `Company Short` | `{{company_name}}` | Company name without Inc, LLC, Ltd, Corp | `({{Company}} \|\| "").replace(/,?\s+(inc\|llc\|ltd\|corp\|corporation)\.?$/i, "").trim()` |
 | `Start Month` | `{{start_month}}` | Month name of Start Date, e.g. "September" | `["January","February","March","April","May","June","July","August","September","October","November","December"][Number(({{Start Date}} \|\| "").slice(5, 7)) - 1] \|\| ""` |
 | `Role Title` | `{{role_title}}` | First Role Title, cleaned, only in the hiring cells C2, C3, C5, C6; blank otherwise | See 10.2, column 3 |
-| `Proof Customer` | `{{social_proof}}` (which story) | Foursquare for C1 and C6, Brandt for C2 and C5, TaskHuman for C3, Perplexity for C4 | `({"C1": "Foursquare", "C2": "Brandt", "C3": "TaskHuman", "C4": "Perplexity", "C5": "Brandt", "C6": "Foursquare"})[{{Cell}}] \|\| ""` |
+| `Proof Customer` | `{{social_proof}}` (which story) | Foursquare for C1 and C6, FirstBlood for C2 (changed from Brandt 2026-11-30), TaskHuman for C3, Perplexity for C4, Brandt for C5 | `({"C1": "Foursquare", "C2": "FirstBlood", "C3": "TaskHuman", "C4": "Perplexity", "C5": "Brandt", "C6": "Foursquare"})[{{Cell}}] \|\| ""` |
 
 The other variables already exist as columns: `{{first_name}}` = `First Name Clean` (10.2), `{{leader_title}}` = `Leader Title` (10.2), `{{start_bucket}}` = `Start Bucket`, `{{incumbent_tool}}` = `Incumbent Tool`, `{{erp}}` = `ERP`. `{{sender_name}}` comes from `context/messaging/facts.md` ("Segun (GTM portfolio build)") and goes in the sequencer signature, not in Clay.
 
@@ -662,7 +662,7 @@ String({{Job Title}} || "").split(/\s+(?:[^\w\s&'.,]+|at)\s+|\s*\(/)[0].replace(
 ```javascript
 {{Ready to Contact?}} !== true ? "" : ({
 "C1": "Foursquare's Head of Business Operations put it this way: \"We've eliminated rogue spend and cut our vendor stack by a third.\"",
-"C2": "Brandt's VP of Accounting faced the same choice: \"instead of hiring our way through it, we fixed the workflow.\"",
+"C2": "FirstBlood's CFO put it this way: \"We basically went from spending seven days coding down to one day, because the receipts are all there.\"",
 "C3": "TaskHuman's Controller described that stage this way: \"We were growing too fast and needed a solution that could match that scale.\"",
 "C4": "Perplexity's Controller: \"Gone are the days of scrambling to chase receipts, manually coding really large data sets.\"",
 "C5": "Per Ramp's case study, Brandt, a software company, now closes its books 15 to 20 hours faster.",
