@@ -59,6 +59,8 @@ Read the folders in this list when the task matches.
       - README.md: the Clay workbook link, tables, funnel and cost per step from the test run. exclusions.csv sits here too but is local only (gitignored).
       - new-finance-leader-software-clay-build-guide.md: step-by-step Clay build guide for the spec, with costs.
       - new-finance-leader-software-clay-flow.json, .html and .png: the Clay build as a flow diagram (source, rendered page, image).
+      - week-2b-workflow.md: the Week 2B build record (Clay Workflows): source search workflow, Audiences segment, enrich-and-route workflow, test funnel, credits, fixes and open questions.
+      - week-2b-code/: the two Python code steps of the 2B enrich-and-route workflow (read_jobs.py, build_drafts.py) and the source search query.
 - tools/: scripts and helpers. Read before running any bulk data job.
   - rex/: unofficial Clay client (Python) used by the Clay skills, with its table registry and templates.
   - crawl4ai/: setup notes for the local crawler used by the crawl4ai skill.

@@ -1,0 +1,15 @@
+select from people
+where experiences.any(
+  is_current = true
+  and job_title is_similar_to ("CFO", "Chief Financial Officer", "VP Finance", "Vice President of Finance", "SVP Finance", "Head of Finance")
+  and not job_title contains ("Interim", "Fractional", "Acting", "Consultant", "Advisor", "Part-time", "Outsourced")
+  and start_date >= today() - interval 3 months
+  and company.industry in ("Software Development", "Technology, Information and Internet", "IT Services and IT Consulting")
+  and company.estimated_employee_count >= 100
+  and company.estimated_employee_count <= 999
+  and company.company_type = "Privately Held"
+  and company.locations.any(is_headquarters = true and country_name = "United States")
+  and company.jobs.any(job_still_open = true and job_posted_date >= today() - interval 30 days and job_title is_similar_to ("Controller", "Assistant Controller", "Accounting Manager", "Accounts Payable", "AP Specialist", "Staff Accountant", "Revenue Accountant", "Procurement Manager"))
+)
+and location_country = "United States"
+limit 50
